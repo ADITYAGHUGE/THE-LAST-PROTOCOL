@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Execution Tracker 🚀</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0a0f; --surface:#12121a; --surface2:#1a1a26; --border:#2a2a3d;
+  --accent:#ff4444; --accent2:#ff6b35; --green:#00e676; --yellow:#ffd600;
+  --blue:#4fc3f7; --text:#e8e8f0; --muted:#6b6b8a;
+  --card:#15151f; --mono:'Space Mono',monospace; --display:'Bebas Neue',cursive; --body:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100vh;padding-bottom:84px}
+
+.top-bar{position:sticky;top:0;z-index:100;background:rgba(10,10,15,0.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between}
+.top-bar h1{font-family:var(--display);font-size:1.5rem;letter-spacing:2px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.top-bar-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.nav-date{font-family:var(--mono);font-size:0.58rem;color:var(--muted)}
+.con-pill{font-family:var(--mono);font-size:0.58rem;padding:2px 8px;border-radius:10px;border:1px solid var(--border);color:var(--muted)}
+.con-pill.good{border-color:rgba(0,230,118,0.4);color:var(--green)}
+.con-pill.warn{border-color:rgba(255,68,68,0.4);color:var(--accent)}
+
+.alert-wrap{overflow:hidden}
+.alert-banner{background:linear-gradient(135deg,#1a0a0a,#1a1000);border-bottom:1px solid rgba(255,68,68,0.35);padding:10px 16px;display:flex;gap:10px;align-items:center}
+.alert-banner span.txt{color:var(--accent);flex:1;font-size:0.8rem;line-height:1.4}
+.alert-banner button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:2px 6px;flex-shrink:0}
+
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(18,18,26,0.99);backdrop-filter:blur(16px);border-top:1px solid var(--border);display:flex}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 4px;cursor:pointer;border:none;background:none;color:var(--muted);font-family:var(--body);font-size:0.58rem;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;transition:color 0.2s;gap:3px;position:relative}
+.nav-btn .icon{font-size:1.25rem}
+.nav-btn.active{color:var(--accent)}
+.nav-badge{position:absolute;top:6px;right:calc(50% - 16px);background:var(--accent);color:#fff;font-size:0.48rem;font-family:var(--mono);border-radius:8px;padding:1px 4px;min-width:14px;text-align:center}
+
+.page{display:none;padding:14px}
+.page.active{display:block}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
+.card-title{font-family:var(--mono);font-size:0.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px}
+
+.score-card{background:linear-gradient(135deg,#1a0a0a,#0d0d1a);border:1px solid #3d1a1a;border-radius:16px;padding:18px;margin-bottom:12px;text-align:center;position:relative;overflow:hidden}
+.score-card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 60% 40%,rgba(255,68,68,0.07) 0%,transparent 60%)}
+.score-label{font-family:var(--mono);font-size:0.62rem;color:var(--muted);letter-spacing:2px;margin-bottom:2px}
+.score-value{font-family:var(--display);font-size:5rem;line-height:1;color:var(--accent);transition:color 0.4s}
+.score-value.great{color:var(--green)}.score-value.ok{color:var(--yellow)}
+.score-grade{font-family:var(--mono);font-size:0.68rem;margin-top:4px;color:var(--muted)}
+.score-breakdown{display:flex;justify-content:center;gap:14px;margin-top:8px;font-family:var(--mono);font-size:0.6rem;color:var(--muted)}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 12px}
+.stat-box .val{font-family:var(--display);font-size:2rem;line-height:1}
+.stat-box .lbl{font-family:var(--mono);font-size:0.58rem;color:var(--muted);margin-top:4px}
+.stat-box .sub{font-size:0.68rem;color:var(--muted);margin-top:2px}
+.val.green{color:var(--green)}.val.red{color:var(--accent)}.val.yellow{color:var(--yellow)}.val.blue{color:var(--blue)}
+
+.reality-card{background:#150a0a;border:1px solid #3d1a1a;border-radius:12px;padding:14px;margin-bottom:12px;transition:background 0.4s,border-color 0.4s}
+.reality-card .card-title{color:var(--accent)}
+.reality-item{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid rgba(255,68,68,0.1);font-size:0.82rem;line-height:1.4}
+.reality-item:last-child{border-bottom:none}
+.reality-item .ri{font-size:1rem;flex-shrink:0;margin-top:1px}
+.reality-item.good{color:var(--green)}.reality-item.warn{color:var(--accent)}.reality-item.ok{color:var(--yellow)}.reality-item.info{color:var(--blue)}
+
+.insight-card{background:#0a0f1a;border:1px solid rgba(79,195,247,0.2);border-radius:12px;padding:14px;margin-bottom:12px}
+.insight-card .card-title{color:var(--blue)}
+.insight-item{font-size:0.82rem;color:var(--blue);padding:7px 0;border-bottom:1px solid rgba(79,195,247,0.1);line-height:1.4}
+.insight-item:last-child{border-bottom:none}
+
+.prog-wrap{margin:7px 0}
+.prog-label{display:flex;justify-content:space-between;font-size:0.73rem;margin-bottom:4px}
+.prog-track{background:var(--border);border-radius:4px;height:5px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;transition:width 0.5s ease}
+.prog-fill.green{background:var(--green)}.prog-fill.red{background:var(--accent)}
+.prog-fill.yellow{background:var(--yellow)}.prog-fill.orange{background:var(--accent2)}.prog-fill.blue{background:var(--blue)}
+
+.form-group{margin-bottom:12px}
+label{display:block;font-family:var(--mono);font-size:0.62rem;color:var(--muted);letter-spacing:1px;margin-bottom:5px}
+input[type=number],input[type=text],input[type=date],select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--body);font-size:0.9rem;padding:9px 12px;outline:none;transition:border 0.2s;-webkit-appearance:none}
+input:focus,select:focus{border-color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);height:6px;cursor:pointer}
+.v-err{font-size:0.7rem;color:var(--accent);margin-top:3px;font-family:var(--mono);display:none}
+.v-err.show{display:block}
+
+.quick-btns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.qbtn{background:var(--surface2);border:1px solid var(--border);border-radius:20px;color:var(--muted);font-family:var(--mono);font-size:0.65rem;padding:5px 10px;cursor:pointer;transition:all 0.15s}
+.qbtn:active{transform:scale(0.94)}.qbtn.sel{background:rgba(255,68,68,0.15);border-color:var(--accent);color:var(--accent)}
+
+.slider-row{display:flex;align-items:center;gap:10px}
+.slider-row input[type=range]{flex:1}
+.slider-val{font-family:var(--display);font-size:1.8rem;color:var(--accent);min-width:28px;text-align:center}
+.slider-dots{display:flex;justify-content:space-between;margin-top:2px}
+.slider-dots span{font-family:var(--mono);font-size:0.55rem;color:var(--muted)}
+
+.section-head{font-family:var(--display);font-size:1.3rem;letter-spacing:2px;color:var(--accent);margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+.section-head::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.btn{display:block;width:100%;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-family:var(--mono);font-size:0.78rem;letter-spacing:1px;font-weight:700;cursor:pointer;text-transform:uppercase;transition:opacity 0.15s,transform 0.1s}
+.btn:active{transform:scale(0.98);opacity:0.85}
+.btn.green{background:var(--green);color:#000}.btn.outline{background:transparent;border:1px solid var(--border);color:var(--muted)}.btn.sm{padding:9px;font-size:0.68rem}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between}
+.toggle{width:46px;height:25px;background:var(--border);border-radius:13px;position:relative;cursor:pointer;transition:background 0.3s;flex-shrink:0}
+.toggle.on{background:var(--green)}
+.toggle::after{content:'';position:absolute;width:19px;height:19px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform 0.3s}
+.toggle.on::after{transform:translateX(21px)}
+
+.badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:0.62rem;font-weight:700;font-family:var(--mono)}
+.badge.green{background:rgba(0,230,118,0.12);color:var(--green)}.badge.red{background:rgba(255,68,68,0.12);color:var(--accent)}
+.badge.yellow{background:rgba(255,214,0,0.12);color:var(--yellow)}.badge.blue{background:rgba(79,195,247,0.12);color:var(--blue)}
+
+.streak-display{text-align:center;padding:16px 0}
+.streak-num{font-family:var(--display);font-size:5rem;color:var(--yellow);line-height:1}
+.streak-lbl{font-family:var(--mono);font-size:0.62rem;color:var(--muted);letter-spacing:2px;margin-top:4px}
+
+.log-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px}
+.log-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.log-card-meta{display:flex;gap:6px;flex-wrap:wrap}
+
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px}
+.photo-thumb{aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.2rem;position:relative}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-thumb .dlbl{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.7);font-size:0.48rem;font-family:var(--mono);padding:2px 3px;text-align:center;color:#aaa}
+
+.week-dots{display:flex;gap:5px;margin-top:8px}
+.week-dot{flex:1;aspect-ratio:1;border-radius:6px;background:var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:0.5rem;font-family:var(--mono);color:var(--muted);gap:2px}
+.week-dot.done{background:rgba(0,230,118,0.15);color:var(--green);border:1px solid rgba(0,230,118,0.4)}
+.week-dot.missed{background:rgba(255,68,68,0.08);color:var(--accent);border:1px solid rgba(255,68,68,0.2)}
+
+.compare-row{display:flex;gap:10px;margin-top:8px}
+.compare-box{flex:1;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:2rem;position:relative}
+.compare-box img{width:100%;height:100%;object-fit:cover}
+.compare-label{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.8);font-size:0.58rem;font-family:var(--mono);padding:4px;text-align:center;color:var(--muted)}
+
+canvas{width:100% !important;border-radius:8px}
+
+.upload-area{border:2px dashed var(--border);border-radius:12px;padding:24px 16px;text-align:center;cursor:pointer;transition:border-color 0.2s;margin-bottom:12px;display:block}
+.upload-area:hover{border-color:var(--accent)}
+.upload-area .uicon{font-size:2.2rem;margin-bottom:6px}
+.upload-area p{color:var(--muted);font-size:0.78rem}
+.upload-area input{display:none}
+
+.rev-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.83rem}
+.rev-item:last-child{border-bottom:none}
+.rev-item input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;cursor:pointer}
+
+.goal-slider-row{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.goal-slider-row input[type=range]{flex:1}
+.goal-slider-row .pct{font-family:var(--mono);font-size:0.78rem;color:var(--accent);min-width:36px;text-align:right}
+
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--green);color:#000;font-family:var(--mono);font-size:0.73rem;font-weight:700;padding:9px 18px;border-radius:20px;opacity:0;transition:all 0.3s;z-index:999;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.inline-row{display:flex;gap:10px}.inline-row>*{flex:1}
+.no-data{text-align:center;padding:24px;color:var(--muted);font-size:0.83rem}
+.no-data .icon{font-size:2rem;margin-bottom:6px}
+.tag{font-size:0.68rem;font-family:var(--mono);color:var(--muted)}
+.miss-warn{background:rgba(255,68,68,0.08);border:1px solid rgba(255,68,68,0.2);border-radius:8px;padding:10px 12px;font-size:0.8rem;color:var(--accent);margin-bottom:8px;display:flex;gap:8px;align-items:flex-start}
+.weak-row{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:0.8rem;border-bottom:1px solid rgba(255,68,68,0.08)}
+.weak-row:last-child{border-bottom:none}
+.weak-row .wl{flex:1;color:var(--muted)}.weak-row .wv{font-family:var(--mono);font-size:0.7rem;color:var(--accent)}
+.sec-sub{font-family:var(--mono);font-size:0.6rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin:10px 0 6px}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>EXECUTION 🚀</h1>
+  <div class="top-bar-right">
+    <div class="nav-date" id="topDate"></div>
+    <div class="con-pill" id="conPill">STREAK: —</div>
+  </div>
+</div>
+
+<div class="alert-wrap" id="alertWrap" style="display:none">
+  <div class="alert-banner">
+    <span style="font-size:1.1rem;flex-shrink:0">🚨</span>
+    <span class="txt" id="alertMsg"></span>
+    <button onclick="document.getElementById('alertWrap').style.display='none';document.getElementById('studyBadge').style.display='none'">✕</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page active">
+  <div class="score-card">
+    <div class="score-label">⚡ EXECUTION SCORE</div>
+    <div class="score-value" id="execScore">0</div>
+    <div class="score-grade" id="execGrade">Log today to see your score</div>
+    <div class="score-breakdown" id="execBreakdown"></div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-box">
+      <div class="val red" id="d-study">0h</div>
+      <div class="lbl">STUDY TODAY</div>
+      <div class="sub" id="d-sessions"></div>
+    </div>
+    <div class="stat-box">
+      <div class="val red" id="d-gym">—</div>
+      <div class="lbl">GYM</div>
+      <div class="sub" id="d-gymstreak"></div>
+    </div>
+    <div class="stat-box">
+      <div class="val yellow" id="d-nofap">0</div>
+      <div class="lbl">NOFAP STREAK</div>
+      <div class="sub">days clean</div>
+    </div>
+    <div class="stat-box">
+      <div class="val red" id="d-con">—</div>
+      <div class="lbl">CONSISTENCY</div>
+      <div class="sub">last 7 days</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔒 NOFAP — TODAY</div>
+    <div class="toggle-row">
+      <span style="font-size:0.87rem">Stayed clean today?</span>
+      <div class="toggle" id="nofapToggle" onclick="toggleNofap()"></div>
+    </div>
+    <div id="nofapMsg" style="margin-top:8px;font-size:0.78rem;color:var(--muted)"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📚 STUDY BREAKDOWN TODAY</div>
+    <div id="noStudyMsg" class="miss-warn" style="display:none"><span>⚠️</span><span>No study logged today. Don't let this slide.</span></div>
+    <div class="prog-wrap">
+      <div class="prog-label"><span>Lectures</span><span id="b-lec">0h</span></div>
+      <div class="prog-track"><div class="prog-fill orange" id="pb-lec" style="width:0%"></div></div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-label"><span>Practice</span><span id="b-prac">0h</span></div>
+      <div class="prog-track"><div class="prog-fill yellow" id="pb-prac" style="width:0%"></div></div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-label"><span>Active Recall</span><span id="b-ar">0h</span></div>
+      <div class="prog-track"><div class="prog-fill green" id="pb-ar" style="width:0%"></div></div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-label"><span>Revision</span><span id="b-rev">0h</span></div>
+      <div class="prog-track"><div class="prog-fill blue" id="pb-rev" style="width:0%"></div></div>
+    </div>
+    <div id="weakAreas"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔁 SPACED REVISIONS DUE</div>
+    <div id="d-spacedCount" style="font-family:var(--mono);font-size:0.82rem;margin-bottom:8px"></div>
+    <div id="d-spacedList"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 THIS WEEK</div>
+    <div class="prog-wrap">
+      <div class="prog-label"><span>Total Study</span><span id="w-study">0h</span></div>
+      <div class="prog-track"><div class="prog-fill green" id="wpb-study" style="width:0%"></div></div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-label"><span>Gym Days</span><span id="w-gym">0/7</span></div>
+      <div class="prog-track"><div class="prog-fill orange" id="wpb-gym" style="width:0%"></div></div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-label"><span>Avg Understanding</span><span id="w-und">—</span></div>
+      <div class="prog-track"><div class="prog-fill yellow" id="wpb-und" style="width:0%"></div></div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-label"><span>Avg Retention</span><span id="w-ret">—</span></div>
+      <div class="prog-track"><div class="prog-fill red" id="wpb-ret" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="insight-card" id="insightCard" style="display:none">
+    <div class="card-title">💡 WEEKLY INSIGHTS</div>
+    <div id="insightList"></div>
+  </div>
+
+  <div class="reality-card" id="realityCard">
+    <div class="card-title" id="realityTitle">⚠️ REALITY CHECK</div>
+    <div id="realityList"></div>
+  </div>
+</div>
+
+<!-- STUDY -->
+<div id="page-study" class="page">
+  <div class="section-head">STUDY LOG</div>
+
+  <div class="card">
+    <div class="card-title">📅 DATE</div>
+    <input type="date" id="studyDate">
+    <div id="dayLogInfo" style="margin-top:8px;font-family:var(--mono);font-size:0.68rem;color:var(--muted)"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎓 LECTURES</div>
+    <label>COUNT</label>
+    <div class="quick-btns" id="qLecCount"></div>
+    <input type="number" id="lecCount" placeholder="or type..." min="0">
+    <div style="height:10px"></div>
+    <label>HOURS</label>
+    <div class="slider-row">
+      <input type="range" id="lecH" min="0" max="8" step="0.5" value="0" oninput="ss('lecH','lecHV')">
+      <div class="slider-val" id="lecHV">0</div>
+    </div>
+    <div class="slider-dots"><span>0</span><span>2h</span><span>4h</span><span>6h</span><span>8h</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">✏️ PRACTICE</div>
+    <label>QUESTIONS SOLVED</label>
+    <div class="quick-btns" id="qPracQ"></div>
+    <input type="number" id="pracQ" placeholder="or type..." min="0">
+    <div style="height:10px"></div>
+    <label>HOURS</label>
+    <div class="slider-row">
+      <input type="range" id="pracH" min="0" max="6" step="0.5" value="0" oninput="ss('pracH','pracHV')">
+      <div class="slider-val" id="pracHV">0</div>
+    </div>
+    <div class="slider-dots"><span>0</span><span>1.5h</span><span>3h</span><span>4.5h</span><span>6h</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧠 ACTIVE RECALL</div>
+    <label>SESSIONS</label>
+    <div class="quick-btns" id="qAR"></div>
+    <div style="height:10px"></div>
+    <label>HOURS</label>
+    <div class="slider-row">
+      <input type="range" id="arH" min="0" max="4" step="0.5" value="0" oninput="ss('arH','arHV')">
+      <div class="slider-val" id="arHV">0</div>
+    </div>
+    <div class="slider-dots"><span>0</span><span>1h</span><span>2h</span><span>3h</span><span>4h</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔄 REVISION</div>
+    <label>TOPICS</label>
+    <div class="quick-btns" id="qRevT"></div>
+    <input type="number" id="revT" placeholder="or type..." min="0">
+    <div style="height:10px"></div>
+    <label>HOURS</label>
+    <div class="slider-row">
+      <input type="range" id="revH" min="0" max="4" step="0.5" value="0" oninput="ss('revH','revHV')">
+      <div class="slider-val" id="revHV">0</div>
+    </div>
+    <div class="slider-dots"><span>0</span><span>1h</span><span>2h</span><span>3h</span><span>4h</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📈 QUALITY</div>
+    <label>UNDERSTANDING (1–5)</label>
+    <div class="slider-row">
+      <input type="range" id="uScore" min="1" max="5" step="1" value="3" oninput="ss('uScore','uScoreV')">
+      <div class="slider-val" id="uScoreV">3</div>
+    </div>
+    <div class="slider-dots"><span>😵</span><span>😕</span><span>😐</span><span>😊</span><span>🔥</span></div>
+    <div style="height:12px"></div>
+    <label>RETENTION (1–5)</label>
+    <div class="slider-row">
+      <input type="range" id="rScore" min="1" max="5" step="1" value="3" oninput="ss('rScore','rScoreV')">
+      <div class="slider-val" id="rScoreV">3</div>
+    </div>
+    <div class="slider-dots"><span>💀</span><span>😬</span><span>😐</span><span>💪</span><span>🧠</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔁 ADD SPACED REVISION TOPIC</div>
+    <input type="text" id="spacedTopic" placeholder="e.g. Indian Polity Ch 5" style="margin-bottom:10px">
+    <button class="btn outline sm" onclick="addSpacedTopic()">+ SCHEDULE TOPIC</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔁 DUE TODAY</div>
+    <div id="spacedDueStudy"></div>
+  </div>
+
+  <div class="v-err" id="studyValMsg" style="margin-bottom:10px;font-size:0.78rem;text-align:center"></div>
+  <button class="btn" onclick="saveStudyLog()">💾 SAVE SESSION</button>
+  <br>
+
+  <div class="section-head">PAST LOGS</div>
+  <div id="studyLogList"></div>
+</div>
+
+<!-- GYM -->
+<div id="page-gym" class="page">
+  <div class="section-head">GYM TRACKER</div>
+  <div class="card">
+    <div class="card-title">🏆 STREAK</div>
+    <div class="streak-display">
+      <div class="streak-num" id="gymStreak">0</div>
+      <div class="streak-lbl">CONSECUTIVE DAYS</div>
+    </div>
+    <div id="gymWeekDots" class="week-dots"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📸 TODAY'S PROOF OF WORK</div>
+    <label class="upload-area" id="gymUploadArea">
+      <div class="uicon">📷</div>
+      <p>Tap to upload gym photo</p>
+      <p style="font-size:0.68rem;margin-top:3px;color:rgba(107,107,138,0.6)">Auto-compressed · No photo = No proof</p>
+      <input type="file" accept="image/*" capture="environment" id="gymPhotoInput" onchange="handleGymPhoto(event)">
+    </label>
+    <div id="gymTodayPhoto"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 BEFORE vs LATEST</div>
+    <div class="compare-row">
+      <div class="compare-box" id="beforePhoto"><span>📷</span><div class="compare-label">FIRST</div></div>
+      <div class="compare-box" id="latestPhoto"><span>📷</span><div class="compare-label">LATEST</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📅 THIS MONTH</div>
+    <div class="photo-grid" id="gymCalendar"></div>
+  </div>
+</div>
+
+<!-- TESTS -->
+<div id="page-test" class="page">
+  <div class="section-head">TEST TRACKER</div>
+  <div class="card">
+    <div class="card-title">➕ LOG TEST</div>
+    <div class="form-group">
+      <label>TEST NAME</label>
+      <input type="text" id="testName" placeholder="e.g. GS Mock #5">
+    </div>
+    <div class="inline-row">
+      <div class="form-group"><label>SCORE</label><input type="number" id="testScore" placeholder="72" min="0"></div>
+      <div class="form-group"><label>OUT OF</label><input type="number" id="testTotal" placeholder="100" min="1" value="100"></div>
+    </div>
+    <div class="form-group"><label>DATE</label><input type="date" id="testDate"></div>
+    <div class="form-group">
+      <label>ANALYZED?</label>
+      <div class="toggle-row" style="padding:8px 0">
+        <span style="font-size:0.85rem;color:var(--muted)">Mark as analyzed</span>
+        <div class="toggle" id="analyzedToggle" onclick="this.classList.toggle('on')"></div>
+      </div>
+    </div>
+    <button class="btn" onclick="saveTest()">SAVE TEST</button>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-box"><div class="val green" id="t-total">0</div><div class="lbl">TESTS DONE</div></div>
+    <div class="stat-box"><div class="val yellow" id="t-analyzed">0</div><div class="lbl">ANALYZED</div></div>
+    <div class="stat-box"><div class="val" id="t-avg">—</div><div class="lbl">AVG SCORE %</div></div>
+    <div class="stat-box"><div class="val red" id="t-notdone">0</div><div class="lbl">NOT ANALYZED</div></div>
+  </div>
+  <div id="testReality" class="reality-card" style="display:none">
+    <div class="card-title">⚠️ REALITY CHECK</div>
+    <div id="testRealityMsg"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📈 SCORE TREND</div>
+    <canvas id="testChart" height="160"></canvas>
+  </div>
+  <div class="section-head">ALL TESTS</div>
+  <div id="testList"></div>
+</div>
+
+<!-- GOALS -->
+<div id="page-goals" class="page">
+  <div class="section-head">GOALS</div>
+  <div class="card">
+    <div class="card-title">🎯 UPSC — SYLLABUS</div>
+    <label>GS COMPLETION %</label>
+    <div class="goal-slider-row">
+      <input type="range" id="gsComp" min="0" max="100" value="0" oninput="gSlider('gsComp','gsCompV','gsPB')">
+      <div class="pct" id="gsCompV">0%</div>
+    </div>
+    <div class="prog-track" style="margin-bottom:10px"><div class="prog-fill green" id="gsPB" style="width:0%"></div></div>
+    <label>OPTIONAL %</label>
+    <div class="goal-slider-row">
+      <input type="range" id="optComp" min="0" max="100" value="0" oninput="gSlider('optComp','optCompV','optPB')">
+      <div class="pct" id="optCompV">0%</div>
+    </div>
+    <div class="prog-track"><div class="prog-fill orange" id="optPB" style="width:0%"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🔄 REVISION ROUNDS</div>
+    <label>REV 1 %</label>
+    <div class="goal-slider-row">
+      <input type="range" id="rev1" min="0" max="100" value="0" oninput="gSlider('rev1','rev1V','rev1PB')">
+      <div class="pct" id="rev1V">0%</div>
+    </div>
+    <div class="prog-track" style="margin-bottom:10px"><div class="prog-fill yellow" id="rev1PB" style="width:0%"></div></div>
+    <label>REV 2 %</label>
+    <div class="goal-slider-row">
+      <input type="range" id="rev2" min="0" max="100" value="0" oninput="gSlider('rev2','rev2V','rev2PB')">
+      <div class="pct" id="rev2V">0%</div>
+    </div>
+    <div class="prog-track" style="margin-bottom:10px"><div class="prog-fill yellow" id="rev2PB" style="width:0%"></div></div>
+    <label>REV 3 %</label>
+    <div class="goal-slider-row">
+      <input type="range" id="rev3" min="0" max="100" value="0" oninput="gSlider('rev3','rev3V','rev3PB')">
+      <div class="pct" id="rev3V">0%</div>
+    </div>
+    <div class="prog-track"><div class="prog-fill yellow" id="rev3PB" style="width:0%"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📋 MOCKS — TARGET: 400</div>
+    <div class="inline-row">
+      <div class="form-group"><label>COMPLETED</label><input type="number" id="mocksC" placeholder="0" min="0" max="400" oninput="updateMocks()"></div>
+      <div class="form-group"><label>ANALYZED</label><input type="number" id="mocksA" placeholder="0" min="0" oninput="updateMocks()"></div>
+    </div>
+    <div class="prog-track" style="margin-bottom:8px"><div class="prog-fill blue" id="mocksPB" style="width:0%"></div></div>
+    <div id="mocksStatus" style="font-size:0.82rem"></div>
+    <div id="mocksPace" style="margin-top:6px;font-family:var(--mono);font-size:0.7rem;color:var(--accent)"></div>
+  </div>
+  <button class="btn" onclick="saveGoalsUPSC()" style="margin-bottom:14px">SAVE UPSC GOALS</button>
+
+  <div class="section-head">GYM</div>
+  <div class="card">
+    <div class="card-title">💪 MONTHLY TARGET: 26 DAYS</div>
+    <div class="form-group"><label>DAYS DONE THIS MONTH</label><input type="number" id="gymMonthD" placeholder="0" min="0" max="31" oninput="updateGymGoal()"></div>
+    <div class="prog-track" style="margin-bottom:8px"><div class="prog-fill green" id="gymGoalPB" style="width:0%"></div></div>
+    <div id="gymGoalStatus" style="font-size:0.82rem"></div>
+  </div>
+  <button class="btn" onclick="saveGymGoal()" style="margin-bottom:14px">SAVE GYM GOAL</button>
+
+  <div class="section-head">FINANCIAL</div>
+  <div class="card">
+    <div class="card-title">💰 TARGET: ₹10,00,000</div>
+    <div class="form-group"><label>CURRENT NET WORTH (₹)</label><input type="number" id="networth" placeholder="0" oninput="updateFinancial()"></div>
+    <div id="financialStatus"></div>
+  </div>
+  <button class="btn" onclick="saveFinancial()">SAVE FINANCIAL GOAL</button>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn" onclick="nav('goals',this)"><span class="icon">🎯</span>Goals</button>
+  <button class="nav-btn" onclick="nav('study',this)"><span class="icon">📚</span>Study<span class="nav-badge" id="studyBadge" style="display:none">!</span></button>
+  <button class="nav-btn active" onclick="nav('dashboard',this)"><span class="icon">🏠</span>Dashboard</button>
+  <button class="nav-btn" onclick="nav('test',this)"><span class="icon">📝</span>Tests</button>
+  <button class="nav-btn" onclick="nav('gym',this)"><span class="icon">💪</span>Gym</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+'use strict';
+
+/* ── UTILS ── */
+const $ = id => document.getElementById(id);
+function localDate(d) {
+  const dt = d || new Date();
+  return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+}
+const today = () => localDate();
+
+function ls(k, v) {
+  try {
+    if (v !== undefined) { localStorage.setItem(k, JSON.stringify(v)); return v; }
+    const r = localStorage.getItem(k);
+    return r ? JSON.parse(r) : null;
+  } catch(e) { return null; }
+}
+
+function toast(msg, type='green') {
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.background = type==='green'?'var(--green)':type==='red'?'var(--accent)':'var(--yellow)';
+  t.style.color = type==='green'?'#000':'#fff';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+function ss(sid, vid) { // sync slider → display
+  const el=$(sid), vEl=$(vid);
+  if(el&&vEl) vEl.textContent=el.value;
+}
+
+function mkQBtns(cid, vals, inputId) {
+  const c=$(cid); if(!c) return;
+  c.innerHTML = vals.map(v=>`<button class="qbtn" onclick="pickQ('${inputId}','${v}','${cid}')">${v}</button>`).join('');
+}
+function pickQ(inputId, val, cid) {
+  const el=$(inputId); if(el) el.value=val;
+  document.querySelectorAll(`#${cid} .qbtn`).forEach(b=>b.classList.toggle('sel',b.textContent==val));
+}
+
+/* ── INIT ── */
+$('topDate').textContent = new Date().toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}).toUpperCase();
+$('testDate').value = today();
+
+/* ── NAV ── */
+function nav(name, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  $('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  ({
+    dashboard: refreshDashboard,
+    study: initStudy,
+    gym: refreshGym,
+    test: refreshTests,
+    goals: loadGoals
+  }[name]||refreshDashboard)();
+}
+
+/* ── ALERT BANNER ── */
+function checkAlert() {
+  const lastLog = ls('lastLogDate');
+  const t = today();
+  let msg = null;
+  if (!lastLog) {
+    msg = 'Welcome! No study logged yet. Start your first session now.';
+  } else if (lastLog !== t) {
+    const d = Math.round((new Date(t+' 00:00:00') - new Date(lastLog+' 00:00:00'))/86400000);
+    msg = d===1 ? `You have not logged today yet. Yesterday was your last session. Don\'t break the chain.`
+                : `🚨 ${d} days since last log (${lastLog}). A ${d}-day gap is a serious discipline failure. Log now.`;
+  }
+  if (msg) {
+    $('alertMsg').textContent = msg;
+    $('alertWrap').style.display = 'block';
+    $('studyBadge').style.display = 'block';
+  }
+}
+
+/* ── STUDY PAGE ── */
+function initStudy() {
+  $('studyDate').value = today();
+  mkQBtns('qLecCount',[1,2,3,4,5],'lecCount');
+  mkQBtns('qPracQ',[10,20,30,50,75],'pracQ');
+  mkQBtns('qAR',[1,2,3,4],'arSessions');
+  mkQBtns('qRevT',[1,2,3,5,8],'revT');
+  refreshStudyDue();
+  loadStudyLogs();
+  updateDayInfo();
+}
+
+$('studyDate') && $('studyDate').addEventListener('change', updateDayInfo);
+
+function updateDayInfo() {
+  const date = $('studyDate').value || today();
+  const logs = ls('studyLogs') || {};
+  const dayArr = getDayArr(logs, date);
+  const el = $('dayLogInfo');
+  if(el) el.textContent = dayArr.length ? `📋 ${dayArr.length} session(s) already saved for ${date}. This will add another.` : '';
+}
+
+// Get array of entries for a date (handles both old single-object and new array formats)
+function getDayArr(logs, date) {
+  if (!logs[date]) return [];
+  return Array.isArray(logs[date]) ? logs[date] : [logs[date]];
+}
+
+// Aggregate all entries for a single date into one summary
+function aggDay(date) {
+  const logs = ls('studyLogs') || {};
+  const arr = getDayArr(logs, date);
+  if (!arr.length) return null;
+  const out = {lecH:0,pracH:0,arH:0,revH:0,total:0,und:0,ret:0,sessions:arr.length};
+  arr.forEach(e=>{
+    out.lecH  += +(e.lecH||e.lecHours||0);
+    out.pracH += +(e.pracH||e.pracHours||0);
+    out.arH   += +(e.arH||e.arHours||0);
+    out.revH  += +(e.revH||e.revHours||0);
+    out.total += +(e.total||e.totalHours||0);
+  });
+  out.und = Math.round(arr.reduce((s,e)=>s+(+(e.und||e.understanding||3)),0)/arr.length*10)/10;
+  out.ret = Math.round(arr.reduce((s,e)=>s+(+(e.ret||e.retention||3)),0)/arr.length*10)/10;
+  return out;
+}
+
+function validateStudy() {
+  const lH=+$('lecH').value, pH=+$('pracH').value, aH=+$('arH').value, rH=+$('revH').value;
+  if (lH+pH+aH+rH <= 0) {
+    const el=$('studyValMsg'); el.textContent='⚠️ Set at least some hours before saving.'; el.classList.add('show');
+    return false;
+  }
+  $('studyValMsg').classList.remove('show');
+  return true;
+}
+
+function saveStudyLog() {
+  if (!validateStudy()) return;
+  const date = $('studyDate').value || today();
+  const entry = {
+    ts: Date.now(),
+    lecCount: +$('lecCount').value||0,
+    lecH: +$('lecH').value||0,
+    pracQ: +$('pracQ').value||0,
+    pracH: +$('pracH').value||0,
+    arSessions: +($('arSessions')&&$('arSessions').value)||0,
+    arH: +$('arH').value||0,
+    revT: +$('revT').value||0,
+    revH: +$('revH').value||0,
+    und: +$('uScore').value,
+    ret: +$('rScore').value,
+  };
+  entry.total = entry.lecH + entry.pracH + entry.arH + entry.revH;
+
+  const logs = ls('studyLogs') || {};
+  if (!Array.isArray(logs[date])) logs[date] = logs[date] ? [logs[date]] : [];
+  logs[date].push(entry);
+  ls('studyLogs', logs);
+  ls('lastLogDate', date);
+
+  // Reset form
+  ['lecH','pracH','arH','revH'].forEach(id=>{const e=$(id);if(e){e.value=0;ss(id,id+'V');}});
+  ['uScore','rScore'].forEach(id=>{const e=$(id);if(e){e.value=3;ss(id,id+'V');}});
+  ['lecCount','pracQ','revT'].forEach(id=>{const e=$(id);if(e) e.value='';});
+  document.querySelectorAll('.qbtn').forEach(b=>b.classList.remove('sel'));
+
+  $('alertWrap').style.display='none';
+  $('studyBadge').style.display='none';
+  toast('Session saved! 📚');
+  updateDayInfo();
+  loadStudyLogs();
+  refreshDashboard();
+}
+
+function loadStudyLogs() {
+  const logs = ls('studyLogs') || {};
+  const dates = Object.keys(logs).sort((a,b)=>b.localeCompare(a)).slice(0,14);
+  const el=$('studyLogList'); if(!el) return;
+  if (!dates.length) { el.innerHTML='<div class="no-data"><div class="icon">📋</div><div>No logs yet.</div></div>'; return; }
+  el.innerHTML = dates.map(date=>{
+    const a=aggDay(date); if(!a) return '';
+    const col=a.total>=8?'green':a.total>=6?'yellow':'red';
+    return `<div class="log-card">
+      <div class="log-card-header">
+        <div><strong style="font-size:0.88rem">${date}</strong> <span class="tag">${a.sessions} session${a.sessions>1?'s':''}</span></div>
+        <span class="badge ${col}">${a.total.toFixed(1)}h</span>
+      </div>
+      <div class="log-card-meta">
+        ${a.lecH>0?`<span class="badge blue">📖 ${a.lecH.toFixed(1)}h</span>`:''}
+        ${a.pracH>0?`<span class="badge yellow">✏️ ${a.pracH.toFixed(1)}h</span>`:''}
+        ${a.arH>0?`<span class="badge green">🧠 ${a.arH.toFixed(1)}h</span>`:''}
+        ${a.revH>0?`<span class="badge red">🔄 ${a.revH.toFixed(1)}h</span>`:''}
+        <span class="tag">U:${a.und}/5 R:${a.ret}/5</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── SPACED REVISION ── */
+function addSpacedTopic() {
+  const t=$('spacedTopic').value.trim();
+  if(!t){toast('Enter a topic name','red');return;}
+  const topics=ls('spacedTopics')||[];
+  topics.push({name:t,addedDate:today(),days:[1,3,7,15],done:{}});
+  ls('spacedTopics',topics);
+  $('spacedTopic').value='';
+  toast('Topic scheduled! 🔁');
+  refreshStudyDue();
+  refreshDashboard();
+}
+
+function getDueTopics() {
+  const topics=ls('spacedTopics')||[], t=today(), due=[];
+  topics.forEach((tp,idx)=>{
+    tp.days.forEach(d=>{
+      const dt=new Date(tp.addedDate+'T00:00:00'); dt.setDate(dt.getDate()+d);
+      if(localDate(dt)===t && !tp.done[d]) due.push({idx,day:d,name:tp.name});
+    });
+  });
+  return due;
+}
+
+function markDone(idx,day) {
+  const topics=ls('spacedTopics')||[];
+  if(topics[idx]){if(!topics[idx].done)topics[idx].done={};topics[idx].done[day]=true;ls('spacedTopics',topics);}
+  refreshStudyDue(); refreshDashboard();
+}
+
+function refreshStudyDue() {
+  const due=getDueTopics(), el=$('spacedDueStudy'); if(!el) return;
+  if(!due.length){el.innerHTML='<div style="color:var(--green);font-size:0.83rem">✅ No revisions due today</div>';return;}
+  el.innerHTML=due.map(d=>`<div class="rev-item"><div><div style="font-size:0.83rem">${d.name}</div><div class="tag">Day ${d.day}</div></div><input type="checkbox" onchange="markDone(${d.idx},${d.day})"></div>`).join('');
+}
+
+/* ── NOFAP ── */
+function toggleNofap() {
+  const tog=$('nofapToggle'); tog.classList.toggle('on');
+  const data=ls('nofap')||{}; data[today()]=tog.classList.contains('on');
+  ls('nofap',data);
+  const s=calcNofapStreak();
+  $('nofapMsg').textContent=s>0?`🔥 ${s}-day streak. Keep it.`:'Mark today as clean to start your streak.';
+  $('d-nofap').textContent=s;
+}
+
+function calcNofapStreak() {
+  const data=ls('nofap')||{}; let s=0,d=new Date();
+  while(true){const k=localDate(d);if(data[k]===true){s++;d.setDate(d.getDate()-1);}else break;}
+  return s;
+}
+
+/* ── GYM ── */
+function compressImg(file,cb) {
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      const MAX=600;let w=img.width,h=img.height;
+      if(w>h){if(w>MAX){h=Math.round(h*(MAX/w));w=MAX;}}else{if(h>MAX){w=Math.round(w*(MAX/h));h=MAX;}}
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      cb(cv.toDataURL('image/jpeg',0.65));
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleGymPhoto(e) {
+  const file=e.target.files[0]; if(!file) return;
+  compressImg(file,compressed=>{
+    const photos=ls('gymPhotos')||{}; photos[today()]=compressed;
+    ls('gymPhotos',photos);
+    toast('Gym proof saved! 💪');
+    refreshGym(); refreshDashboard();
+  });
+}
+
+function refreshGym() {
+  const photos=ls('gymPhotos')||{}, dates=Object.keys(photos).sort();
+  let streak=0,d=new Date();
+  while(true){const k=localDate(d);if(photos[k]){streak++;d.setDate(d.getDate()-1);}else break;}
+  $('gymStreak').textContent=streak; ls('gymStreak',streak);
+
+  const DNs=['S','M','T','W','T','F','S']; const now=new Date(); let dots='';
+  for(let i=6;i>=0;i--){
+    const dd=new Date(now);dd.setDate(now.getDate()-i);
+    const k=localDate(dd),done=!!photos[k],future=dd>now;
+    dots+=`<div class="week-dot ${future?'':done?'done':'missed'}">${DNs[dd.getDay()]}<span>${done?'✓':future?'·':'✗'}</span></div>`;
+  }
+  $('gymWeekDots').innerHTML=dots;
+
+  const tp=photos[today()];
+  const tEl=$('gymTodayPhoto');
+  if(tp){tEl.innerHTML=`<img src="${tp}" style="width:100%;border-radius:8px;margin-top:8px">`;$('gymUploadArea').querySelector('p').textContent='✅ Uploaded! Tap to replace';}
+  else{tEl.innerHTML='<div class="miss-warn" style="margin-top:8px"><span>⚠️</span><span>No proof yet. You likely skipped today.</span></div>';}
+
+  if(dates.length){
+    $('beforePhoto').innerHTML=`<img src="${photos[dates[0]]}"><div class="compare-label">FIRST ${dates[0]}</div>`;
+    $('latestPhoto').innerHTML=`<img src="${photos[dates[dates.length-1]]}"><div class="compare-label">LATEST ${dates[dates.length-1]}</div>`;
+  }
+
+  const n2=new Date(),y=n2.getFullYear(),m=n2.getMonth(),dim=new Date(y,m+1,0).getDate();
+  let cal='';
+  for(let day=1;day<=dim;day++){
+    const k=`${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const ph=photos[k];
+    cal+=`<div class="photo-thumb">${ph?`<img src="${ph}">`:`<span style="color:var(--border)">${day<=n2.getDate()?'✗':'·'}</span>`}<div class="dlbl">${day}</div></div>`;
+  }
+  $('gymCalendar').innerHTML=cal;
+}
+
+/* ── CONSISTENCY ── */
+function calcConsistency() {
+  const logs=ls('studyLogs')||{}, photos=ls('gymPhotos')||{};
+  let sd=0,gd=0;
+  for(let i=0;i<7;i++){
+    const d=new Date();d.setDate(d.getDate()-i);const k=localDate(d);
+    if(logs[k]) sd++;
+    if(photos[k]) gd++;
+  }
+  return {score:Math.round(((sd*1.5+gd*0.5)/14)*100), sd, gd};
+}
+
+/* ── MISSED DAYS ── */
+function getMissed() {
+  const logs=ls('studyLogs')||{}, miss=[];
+  for(let i=1;i<=3;i++){const d=new Date();d.setDate(d.getDate()-i);const k=localDate(d);if(!logs[k]) miss.push(k);}
+  return miss;
+}
+
+/* ── WEEKLY INSIGHTS ── */
+function weeklyInsights(weekLogs, weekGym) {
+  if(!weekLogs.length) return [];
+  const msgs=[];
+  const totalH=weekLogs.reduce((s,l)=>s+l.total,0);
+  const avgRet=weekLogs.reduce((s,l)=>s+l.ret,0)/weekLogs.length;
+  const arH=weekLogs.reduce((s,l)=>s+l.arH,0);
+  const pracH=weekLogs.reduce((s,l)=>s+l.pracH,0);
+  const lecH=weekLogs.reduce((s,l)=>s+l.lecH,0);
+  const revH=weekLogs.reduce((s,l)=>s+l.revH,0);
+  if(arH<2) msgs.push('Active recall this week: '+arH.toFixed(1)+'h. Way too low. You are consuming, not testing. Switch method now.');
+  if(revH<2) msgs.push('Revision this week: '+revH.toFixed(1)+'h. Without revisiting, this week\'s learning is gone in 48 hours.');
+  if(pracH<lecH*0.5&&lecH>0) msgs.push('You watched more than you practiced this week. Flip the ratio — UPSC marks come from practice.');
+  if(avgRet<3) msgs.push('Average retention: '+avgRet.toFixed(1)+'/5. Critical. Active recall, Feynman, spaced revision — apply all three.');
+  if(weekGym<=2) msgs.push('Only '+weekGym+' gym days this week. Discipline in the gym = discipline in study. Connect the dots.');
+  if(totalH>=56) msgs.push('56+ study hours this week. Elite execution. Protect your sleep — recovery is when learning consolidates.');
+  if(weekLogs.length<4) msgs.push('Only '+weekLogs.length+'/7 days tracked. Untracked days are uncontrolled days. Log everything.');
+  return msgs;
+}
+
+/* ── DASHBOARD ── */
+function refreshDashboard() {
+  const logs=ls('studyLogs')||{}, photos=ls('gymPhotos')||{}, t=today();
+  const todayA=aggDay(t);
+  const sh=todayA?todayA.total:0, ret=todayA?todayA.ret:0, und=todayA?todayA.und:0, sess=todayA?todayA.sessions:0;
+  const gymDone=!!photos[t];
+  const nofapS=calcNofapStreak();
+  const {score:conScore}=calcConsistency();
+  const missed=getMissed();
+
+  // Nofap UI
+  const nofapData=ls('nofap')||{};
+  const nTog=$('nofapToggle');
+  if(nofapData[t]) nTog.classList.add('on'); else nTog.classList.remove('on');
+  $('nofapMsg').textContent=nofapS>0?`🔥 ${nofapS}-day streak. Mental edge is real.`:'Mark today as clean to start your streak.';
+  $('d-nofap').textContent=nofapS;
+
+  // Consistency pill
+  const pill=$('conPill');
+  pill.textContent=`CONSISTENCY: ${conScore}%`;
+  pill.className='con-pill '+(conScore>=70?'good':'warn');
+
+  // Gym days in last 7
+  const gymD7=Object.keys(photos).filter(d=>{
+    const diff=Math.round((new Date(t+' 12:00')-new Date(d+' 12:00'))/86400000);
+    return diff>=0&&diff<7;
+  }).length;
+
+  // Execution score with penalties
+  let base=(sh*2)+(gymD7*1.5)+(ret*3);
+  let pen=0;
+  if(missed.length) pen+=missed.length*3;
+  if(ret>0&&ret<3) pen+=5;
+  if(!gymDone) pen+=2;
+  const execScore=Math.max(0,Math.round(base-pen));
+
+  const sv=$('execScore');
+  sv.textContent=execScore;
+  sv.className='score-value'+(execScore>=30?' great':execScore>=15?' ok':'');
+  $('execGrade').textContent=
+    execScore>=40?'🏆 ELITE — You are executing at the highest level':
+    execScore>=30?'🔥 STRONG — Solid effort. Keep this up':
+    execScore>=20?'⚡ BUILDING — You showed up. Now raise intensity':
+    execScore>=10?'⚠️ WEAK — Below minimum UPSC standard':
+    '🚨 CRITICAL — No execution. Fix this immediately';
+  $('execBreakdown').innerHTML=`<span>📚 ${(sh*2).toFixed(1)}</span><span>💪 ${(gymD7*1.5).toFixed(1)}</span><span>🧠 ${(ret*3).toFixed(1)}</span>${pen>0?`<span style="color:var(--accent)">−${pen} pen</span>`:''}`;
+
+  // Stat boxes
+  const sEl=$('d-study');
+  sEl.textContent=sh.toFixed(1)+'h';
+  sEl.className='val '+(sh>=8?'green':sh>=6?'yellow':'red');
+  $('d-sessions').textContent=sess>0?sess+' session'+(sess>1?'s':''):'—';
+
+  const gEl=$('d-gym');
+  gEl.textContent=gymDone?'DONE ✓':'MISSED ✗';
+  gEl.className='val '+(gymDone?'green':'red');
+  $('d-gymstreak').textContent='Streak: '+(ls('gymStreak')||0)+'d';
+
+  const cEl=$('d-con');
+  cEl.textContent=conScore+'%';
+  cEl.className='val '+(conScore>=70?'green':conScore>=50?'yellow':'red');
+
+  // Breakdown bars
+  $('noStudyMsg').style.display=sh===0?'flex':'none';
+  const maxH=10;
+  [['b-lec','pb-lec',todayA?.lecH||0,'orange'],
+   ['b-prac','pb-prac',todayA?.pracH||0,'yellow'],
+   ['b-ar','pb-ar',todayA?.arH||0,'green'],
+   ['b-rev','pb-rev',todayA?.revH||0,'blue']].forEach(([id,pb,val,col])=>{
+    $(id).textContent=val.toFixed(1)+'h';
+    $(pb).style.width=Math.min(100,(val/maxH)*100)+'%';
+    $(pb).className='prog-fill '+col;
+  });
+
+  // Weak areas
+  const wa=$('weakAreas');
+  if(todayA){
+    const weak=[{l:'Active Recall',v:todayA.arH,min:1.5},{l:'Practice',v:todayA.pracH,min:1.5},{l:'Revision',v:todayA.revH,min:1}].filter(a=>a.v<a.min);
+    wa.innerHTML=weak.length?`<div class="sec-sub" style="color:var(--accent)">⚠️ WEAK AREAS</div>`+weak.map(a=>`<div class="weak-row"><span class="wl">${a.l}</span><span class="wv">${a.v.toFixed(1)}h / ${a.min}h min</span></div>`).join(''):'';
+  } else wa.innerHTML='';
+
+  // Weekly
+  let wH=0,wGym=0,wUnd=[],wRet=[],wLogs=[];
+  for(let i=0;i<7;i++){
+    const d=new Date();d.setDate(d.getDate()-i);const k=localDate(d);
+    const a=aggDay(k);
+    if(a){wH+=a.total;wUnd.push(a.und);wRet.push(a.ret);wLogs.push(a);}
+    if(photos[k]) wGym++;
+  }
+  const avgU=wUnd.length?(wUnd.reduce((a,b)=>a+b,0)/wUnd.length).toFixed(1):null;
+  const avgR=wRet.length?(wRet.reduce((a,b)=>a+b,0)/wRet.length).toFixed(1):null;
+  $('w-study').textContent=wH.toFixed(1)+'h';
+  $('wpb-study').style.width=Math.min(100,(wH/70)*100)+'%';
+  $('w-gym').textContent=wGym+'/7';
+  $('wpb-gym').style.width=(wGym/7*100)+'%';
+  $('wpb-gym').className='prog-fill '+(wGym>=5?'green':wGym>=3?'yellow':'red');
+  $('w-und').textContent=avgU?avgU+'/5':'—';
+  $('wpb-und').style.width=avgU?(avgU/5*100)+'%':'0%';
+  $('w-ret').textContent=avgR?avgR+'/5':'—';
+  $('wpb-ret').style.width=avgR?(avgR/5*100)+'%':'0%';
+  $('wpb-ret').className='prog-fill '+(avgR>=4?'green':avgR>=3?'yellow':'red');
+
+  // Insights
+  const ins=weeklyInsights(wLogs,wGym);
+  const ic=$('insightCard');
+  if(ins.length){ic.style.display='block';$('insightList').innerHTML=ins.map(i=>`<div class="insight-item">💡 ${i}</div>`).join('');}
+  else ic.style.display='none';
+
+  // Spaced
+  const due=getDueTopics();
+  $('d-spacedCount').textContent=due.length>0?`⚠️ ${due.length} topic${due.length>1?'s':''} due today`:'✅ No revisions due today';
+  $('d-spacedCount').style.color=due.length?'var(--accent)':'var(--green)';
+  $('d-spacedList').innerHTML=due.slice(0,4).map(d=>`<div class="rev-item"><div style="font-size:0.82rem">${d.name}</div><span class="badge yellow">Day ${d.day}</span></div>`).join('');
+
+  // Reality check
+  const msgs=[];
+  if(missed.length) msgs.push({t:'warn',i:'📅',m:`${missed.length} missed day(s): ${missed.join(', ')}. Missing logs hide missing work. Track every day.`});
+  if(sh===0) msgs.push({t:'warn',i:'🚨',m:"Zero study logged. Every unproductive day is someone else's advantage."});
+  else if(sh<6) msgs.push({t:'warn',i:'📉',m:`${sh.toFixed(1)}h is hobby-level. UPSC demands 8–10h. You are ${(8-sh).toFixed(1)}h short of the minimum.`});
+  else if(sh>=10) msgs.push({t:'good',i:'🔥',m:`${sh.toFixed(1)}h today. Elite execution. Toppers are built exactly like this.`});
+  else if(sh>=8) msgs.push({t:'good',i:'💪',m:`${sh.toFixed(1)}h solid. Stay consistent and the result will follow.`});
+  else msgs.push({t:'ok',i:'⚡',m:`${sh.toFixed(1)}h. You showed up. Push ${(8-sh).toFixed(1)} more hours — that gap is where toppers are made.`});
+
+  if(!gymDone) msgs.push({t:'warn',i:'🏋️',m:'Gym skipped. A weak body builds a weak mind. Get back on track tomorrow — no excuses.'});
+  else msgs.push({t:'good',i:'✅',m:'Gym done. Physical and mental discipline — both trained today.'});
+
+  if(ret>0&&ret<3) msgs.push({t:'warn',i:'🧠',m:`Retention ${ret}/5. You are forgetting faster than you learn. Active recall and spaced revision are non-negotiable.`});
+  else if(ret===3) msgs.push({t:'ok',i:'🧠',m:'Retention 3/5. Average is not enough. Test yourself more — do not just re-read.'});
+  else if(ret>=4) msgs.push({t:'good',i:'🧠',m:`Retention ${ret}/5. Memory is locking in. This is how toppers actually study.`});
+
+  if(due.length) msgs.push({t:'warn',i:'🔁',m:`${due.length} revision(s) pending. The memory cycle is breaking. Complete them before sleep.`});
+  if(conScore>=70) msgs.push({t:'good',i:'📊',m:`${conScore}% consistency this week. You are a machine. Protect this streak.`});
+  else if(conScore<40) msgs.push({t:'warn',i:'📊',m:`${conScore}% consistency. Dangerously low. UPSC rewards daily appearance — not bursts.`});
+
+  const nofapS2=calcNofapStreak();
+  if(nofapS2>=30) msgs.push({t:'good',i:'🏆',m:`${nofapS2}-day NoFap streak. Extraordinary willpower. Channel it entirely into execution.`});
+  else if(nofapS2>=7) msgs.push({t:'good',i:'🔒',m:`${nofapS2}-day streak. Mental clarity compounds. This discipline bleeds into everything.`});
+
+  const allGood=sh>=8&&gymDone&&ret>=4&&due.length===0&&missed.length===0;
+  if(allGood) msgs.unshift({t:'good',i:'🚀',m:"You are locked in. Study, gym, retention — all green. This is what a future IAS officer's day looks like. Don't break the chain."});
+
+  const rc=$('realityCard'),rt=$('realityTitle');
+  rc.style.background=allGood?'#0a1a0f':'#150a0a';
+  rc.style.borderColor=allGood?'rgba(0,230,118,0.25)':'#3d1a1a';
+  if(rt){rt.textContent=allGood?'🚀 YOU ARE ON TRACK':'⚠️ REALITY CHECK';rt.style.color=allGood?'var(--green)':'var(--accent)';}
+  $('realityList').innerHTML=msgs.map(m=>`<div class="reality-item ${m.t}"><span class="ri">${m.i}</span><span>${m.m}</span></div>`).join('');
+}
+
+/* ── TESTS ── */
+let tChart=null;
+function saveTest() {
+  const name=$('testName').value.trim(), score=+$('testScore').value, total=+$('testTotal').value||100;
+  const date=$('testDate').value||today(), analyzed=$('analyzedToggle').classList.contains('on');
+  if(!name||!score||score<=0){toast('Fill name and valid score','red');return;}
+  if(score>total){toast('Score cannot exceed total','red');return;}
+  const tests=ls('tests')||[];
+  tests.push({name,score,total,date,analyzed,pct:Math.round((score/total)*100)});
+  ls('tests',tests);
+  $('testName').value='';$('testScore').value='';$('analyzedToggle').classList.remove('on');
+  toast('Test saved! 📝');
+  refreshTests();
+}
+
+function refreshTests() {
+  const tests=(ls('tests')||[]).sort((a,b)=>a.date.localeCompare(b.date));
+  const total=tests.length,analyzed=tests.filter(t=>t.analyzed).length,una=total-analyzed;
+  const avg=total?Math.round(tests.reduce((s,t)=>s+t.pct,0)/total):null;
+  $('t-total').textContent=total;$('t-analyzed').textContent=analyzed;$('t-notdone').textContent=una;
+  const avgEl=$('t-avg');avgEl.textContent=avg!==null?avg+'%':'—';avgEl.className='val '+(avg>=60?'green':avg>=40?'yellow':'red');
+
+  const rc=$('testReality'),rm=$('testRealityMsg');
+  if(una>0){rc.style.display='block';rm.innerHTML=`<div class="reality-item warn"><span class="ri">⚠️</span><span>${una} unanalyzed test${una>1?'s':''}. You are wasting tests. Analysis is where the real learning happens. An unanalyzed test is worse than no test.</span></div>`;}
+  else if(total>0){rc.style.display='block';rm.innerHTML=`<div class="reality-item good"><span class="ri">✅</span><span>All ${total} tests analyzed. Rare discipline. Most aspirants skip this step.</span></div>`;}
+  else rc.style.display='none';
+
+  if(tChart){tChart.destroy();tChart=null;}
+  if(tests.length){
+    tChart=new Chart($('testChart'),{type:'line',data:{labels:tests.map(t=>t.date.slice(5)),datasets:[{label:'%',data:tests.map(t=>t.pct),borderColor:'#ff4444',backgroundColor:'rgba(255,68,68,0.08)',borderWidth:2,pointBackgroundColor:'#ff4444',fill:true,tension:0.4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b6b8a',font:{size:9,family:'Space Mono'}}},y:{min:0,max:100,grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b6b8a',font:{size:9,family:'Space Mono'}}}}}});
+  }
+
+  const lEl=$('testList');
+  if(!tests.length){lEl.innerHTML='<div class="no-data"><div class="icon">📋</div><div>No tests logged yet.</div></div>';return;}
+  lEl.innerHTML=[...tests].reverse().map(t=>`<div class="log-card"><div class="log-card-header"><div><strong style="font-size:0.87rem">${t.name}</strong><div class="tag">${t.date}</div></div><div style="text-align:right"><div style="font-family:var(--display);font-size:1.6rem;color:${t.pct>=60?'var(--green)':t.pct>=40?'var(--yellow)':'var(--accent)'}">${t.pct}%</div><div class="tag">${t.score}/${t.total}</div></div></div>${t.analyzed?'<span class="badge green">✓ Analyzed</span>':'<span class="badge red">✗ Not Analyzed</span>'}</div>`).join('');
+}
+
+/* ── GOALS ── */
+function gSlider(sid,vid,pbid) {
+  const v=$( sid).value;$(vid).textContent=v+'%';
+  const pb=$(pbid);if(pb){pb.style.width=v+'%';pb.className='prog-fill '+(v<33?'red':v<66?'yellow':'green');}
+}
+
+function updateMocks() {
+  const c=+$('mocksC').value||0, a=+$('mocksA').value||0, rem=400-c;
+  const pct=Math.min(100,Math.round((c/400)*100));
+  $('mocksPB').style.width=pct+'%';
+  $('mocksStatus').innerHTML=`<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:0.8rem"><span style="color:var(--green)">✅ ${c} done</span><span style="color:var(--accent)">🎯 ${rem} left</span><span style="color:var(--yellow)">📊 ${a} analyzed</span>${a<c?`<span style="color:var(--accent)">⚠️ ${c-a} unanalyzed</span>`:''}</div>`;
+  const months=Math.max(1,Math.ceil((new Date(new Date().getFullYear()+1,4,1)-new Date())/(1000*60*60*24*30)));
+  $('mocksPace').textContent=`Need ${Math.ceil(rem/months)} mocks/month to reach 400 in ~${months} months`;
+}
+
+function updateGymGoal() {
+  const d=+$('gymMonthD').value||0,pct=Math.min(100,Math.round((d/26)*100));
+  $('gymGoalPB').style.width=pct+'%';$('gymGoalPB').className='prog-fill '+(pct>=80?'green':pct>=50?'yellow':'red');
+  $('gymGoalStatus').innerHTML=`<div style="font-size:0.82rem">${d<26?`<span style="color:var(--accent)">Behind target — ${26-d} more days needed.</span>`:`<span style="color:var(--green)">✅ Monthly target reached!</span>`} Streak: <strong>${ls('gymStreak')||0}d</strong></div>`;
+}
+
+function updateFinancial() {
+  const cur=+$('networth').value||0,rem=Math.max(0,1000000-cur),pct=Math.min(100,Math.round((cur/1000000)*100));
+  $('financialStatus').innerHTML=`<div class="prog-wrap"><div class="prog-label"><span>Progress to ₹10L</span><span>${pct}%</span></div><div class="prog-track"><div class="prog-fill ${pct<33?'red':pct<66?'yellow':'green'}" style="width:${pct}%"></div></div></div><div style="margin-top:10px;font-size:0.82rem;display:flex;flex-direction:column;gap:6px"><div>Current: <strong style="color:var(--green)">₹${cur.toLocaleString('en-IN')}</strong></div><div>Remaining: <strong style="color:var(--accent)">₹${rem.toLocaleString('en-IN')}</strong></div><div style="font-family:var(--mono);font-size:0.7rem;color:var(--accent);margin-top:4px">₹${Math.ceil(rem/24).toLocaleString('en-IN')}/month needed to hit goal in 2 years.</div></div>`;
+}
+
+function saveGoalsUPSC(){ls('goalsUPSC',{gsComp:$('gsComp').value,optComp:$('optComp').value,rev1:$('rev1').value,rev2:$('rev2').value,rev3:$('rev3').value,mocksC:$('mocksC').value,mocksA:$('mocksA').value});toast('UPSC goals saved! 🎯');}
+function saveGymGoal(){ls('goalGymM',$('gymMonthD').value);toast('Gym goal saved! 💪');}
+function saveFinancial(){ls('goalNW',$('networth').value);toast('Financial goal saved! 💰');}
+
+function loadGoals() {
+  const g=ls('goalsUPSC')||{};
+  ['gsComp','optComp','rev1','rev2','rev3'].forEach(k=>{if(g[k]!==undefined){$(k).value=g[k];gSlider(k,k+'V',k+'PB');}});
+  if(g.mocksC)$('mocksC').value=g.mocksC;if(g.mocksA)$('mocksA').value=g.mocksA;updateMocks();
+  const gm=ls('goalGymM');if(gm){$('gymMonthD').value=gm;updateGymGoal();}
+  const nw=ls('goalNW');if(nw){$('networth').value=nw;updateFinancial();}
+}
+
+/* ── BOOT ── */
+(function(){
+  checkAlert();
+  refreshDashboard();
+  refreshGym();
+  refreshTests();
+})();
+</script>
+</body>
+</html>
+
